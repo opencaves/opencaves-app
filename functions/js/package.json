@@ -22,7 +22,7 @@
     "markdown-it": "^15.0.3",
     "pdf-into-svg": "^1.0.1",
     "pdf-lib": "^1.17.1",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "svgo": "^4.1.0",
     "unique-push-id": "^1.0.2",
     "uuid": "^14.0.3"
