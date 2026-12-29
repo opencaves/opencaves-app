@@ -44,6 +44,21 @@ const Main = styled('main')(
 // The viewer over the whole app window (useOrientationFullscreen's fallback).
 const IMMERSIVE_SX = { position: 'fixed', inset: 0, zIndex: 30000, width: 'auto', height: 'auto' }
 
+// Whether the browser draws WebGL 2, which the 360° viewer needs (Photo
+// Sphere Viewer shows an error without it, and react-photo-sphere-viewer then
+// crashed setting its navbar): asked once, on a throwaway canvas.
+let webGL2 = null
+function supportsWebGL2() {
+  if (webGL2 === null) {
+    try {
+      webGL2 = typeof document !== 'undefined' && !!document.createElement('canvas').getContext('webgl2')
+    } catch {
+      webGL2 = false
+    }
+  }
+  return webGL2
+}
+
 /**
  * @param {object} props
  * @param {string} props.mediaId - The photo shown.
@@ -91,7 +106,9 @@ export default function MediaPaneDetails({ mediaId, medias, onBeforeDelete, alwa
   const mediasPath = location.pathname.replace(/[^/]+$/, '')
   const slides = useMemo(() => medias.docs.map(doc => {
     const media = doc.data()
-    const { id, url, usePanoramaViewer, mediaType } = media
+    const { id, url, mediaType } = media
+    // Without WebGL 2 the 360° viewer can't draw (it crashed): the photo flat.
+    const usePanoramaViewer = media.usePanoramaViewer && supportsWebGL2()
     // Not the uploaded file's name: it isn't public (cavesAssetsPrivate).
     const filename = `opencaves-${id}.${(mediaType || 'image/jpeg').split('/')[1].replace('jpeg', 'jpg')}`
     // Any: a photo's slide has sources (drawn by MediaViewer), no src, which

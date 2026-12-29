@@ -37,12 +37,20 @@ export function reloadForNewBuild() {
   return true
 }
 
+// Vite's message for a stylesheet that didn't load (its preload helper).
+const CSS_PRELOAD_PATTERN = /Unable to preload CSS/i
+
 /**
  * Vite's own report of an import that failed (its `vite:preloadError`
- * event): the page reloaded instead of the error reaching the app.
+ * event): the page reloaded instead of the error reaching the app. A
+ * stylesheet that still fails after that (or can't be reloaded for: storage
+ * blocked) is never fatal: the page goes on without it rather than to the
+ * error page - its code is there. Robots that block stylesheets sent
+ * hundreds of error reports that way (2026-11).
  */
 export function watchStaleBuild() {
   window.addEventListener('vite:preloadError', (event) => {
-    if (reloadForNewBuild()) event.preventDefault()
+    const error = /** @type {Event & { payload?: unknown }} */ (event).payload
+    if (reloadForNewBuild() || CSS_PRELOAD_PATTERN.test(String(/** @type {{ message?: string }} */ (error)?.message ?? error ?? ''))) event.preventDefault()
   })
 }
