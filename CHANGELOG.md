@@ -8,6 +8,8 @@ Steadier public pages.
 ### Fixes
 
 * **Cave and cave system pages** no longer fail when a database read hangs on the server: they're shown within seconds, drawn in the browser, instead of an error after a minute (a few pages failed that way for three minutes on 11 November).
+* **A stylesheet that doesn't load** no longer ends on the "Something went wrong" page: after one reload, the page shows without it.
+* **360° photos** show flat, with zoom, in a browser that can't draw them (no WebGL 2), instead of an error.
 
 ### For the team
 
